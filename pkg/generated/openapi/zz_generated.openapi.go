@@ -22314,6 +22314,26 @@ func schema_k8sio_api_core_v1_EmptyDirVolumeSource(ref common.ReferenceCallback)
 							Ref:         ref("k8s.io/apimachinery/pkg/api/resource.Quantity"),
 						},
 					},
+					"mountOptions": {
+						VendorExtensible: spec.VendorExtensible{
+							Extensions: spec.Extensions{
+								"x-kubernetes-list-type": "set",
+							},
+						},
+						SchemaProps: spec.SchemaProps{
+							Description: "mountOptions is the list of mount options to be used when mounting this emptyDir volume. This feature provides a way to apply mount options like \"noexec\" for enhanced security. Only \"noexec\" is currently supported. This is an alpha feature and requires the EmptyDirMountOptions feature gate to be enabled. Note: \"noexec\" prevents execution of binaries but does not prevent script interpreters (bash, python, etc.) from executing scripts. This is a defense-in-depth measure and should be used in combination with other security controls. More info: https://kubernetes.io/docs/concepts/storage/volumes#mount-options",
+							Type:        []string{"array"},
+							Items: &spec.SchemaOrArray{
+								Schema: &spec.Schema{
+									SchemaProps: spec.SchemaProps{
+										Default: "",
+										Type:    []string{"string"},
+										Format:  "",
+									},
+								},
+							},
+						},
+					},
 				},
 			},
 		},

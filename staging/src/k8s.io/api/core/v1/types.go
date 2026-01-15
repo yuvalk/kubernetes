@@ -964,6 +964,18 @@ type EmptyDirVolumeSource struct {
 	// More info: https://kubernetes.io/docs/concepts/storage/volumes#emptydir
 	// +optional
 	SizeLimit *resource.Quantity `json:"sizeLimit,omitempty" protobuf:"bytes,2,opt,name=sizeLimit"`
+	// mountOptions is the list of mount options to be used when mounting this emptyDir volume.
+	// This feature provides a way to apply mount options like "noexec" for enhanced security.
+	// Only "noexec" is currently supported. This is an alpha feature and requires the
+	// EmptyDirMountOptions feature gate to be enabled.
+	// Note: "noexec" prevents execution of binaries but does not prevent script interpreters
+	// (bash, python, etc.) from executing scripts. This is a defense-in-depth measure and
+	// should be used in combination with other security controls.
+	// More info: https://kubernetes.io/docs/concepts/storage/volumes#mount-options
+	// +optional
+	// +listType=set
+	// +featureGate=EmptyDirMountOptions
+	MountOptions []string `json:"mountOptions,omitempty" protobuf:"bytes,3,rep,name=mountOptions"`
 }
 
 // Represents a Glusterfs mount that lasts the lifetime of a pod.

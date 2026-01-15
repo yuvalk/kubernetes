@@ -53,7 +53,10 @@
         },
         "emptyDir": {
           "medium": "mediumValue",
-          "sizeLimit": "0"
+          "sizeLimit": "0",
+          "mountOptions": [
+            "mountOptionsValue"
+          ]
         },
         "gcePersistentDisk": {
           "pdName": "pdNameValue",

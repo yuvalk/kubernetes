@@ -994,6 +994,8 @@ spec:
               resource: resourceValue
         emptyDir:
           medium: mediumValue
+          mountOptions:
+          - mountOptionsValue
           sizeLimit: "0"
         ephemeral:
           volumeClaimTemplate:

@@ -1758,6 +1758,15 @@
             "description": "medium represents what type of storage medium should back this directory. The default is \"\" which means to use the node's default medium. Must be an empty string (default) or Memory. More info: https://kubernetes.io/docs/concepts/storage/volumes#emptydir",
             "type": "string"
           },
+          "mountOptions": {
+            "description": "mountOptions is the list of mount options to be used when mounting this emptyDir volume. This feature provides a way to apply mount options like \"noexec\" for enhanced security. Only \"noexec\" is currently supported. This is an alpha feature and requires the EmptyDirMountOptions feature gate to be enabled. Note: \"noexec\" prevents execution of binaries but does not prevent script interpreters (bash, python, etc.) from executing scripts. This is a defense-in-depth measure and should be used in combination with other security controls. More info: https://kubernetes.io/docs/concepts/storage/volumes#mount-options",
+            "items": {
+              "default": "",
+              "type": "string"
+            },
+            "type": "array",
+            "x-kubernetes-list-type": "set"
+          },
           "sizeLimit": {
             "allOf": [
               {

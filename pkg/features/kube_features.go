@@ -272,6 +272,14 @@ const (
 	// based on "structured parameters".
 	DynamicResourceAllocation featuregate.Feature = "DynamicResourceAllocation"
 
+	// owner: @TBD
+	// kep: http://kep.k8s.io/TBD
+	// alpha: v1.XX
+	//
+	// Enables mount options support for emptyDir volumes.
+	// Allows specifying mount options like "noexec" for enhanced security.
+	EmptyDirMountOptions featuregate.Feature = "EmptyDirMountOptions"
+
 	// owner: @harche
 	// kep: http://kep.k8s.io/3386
 	//
@@ -1146,6 +1154,10 @@ var defaultVersionedKubernetesFeatureGates = map[featuregate.Feature]featuregate
 	DynamicResourceAllocation: {
 		{Version: version.MustParse("1.26"), Default: false, PreRelease: featuregate.Alpha},
 		{Version: version.MustParse("1.32"), Default: false, PreRelease: featuregate.Beta},
+	},
+
+	EmptyDirMountOptions: {
+		{Version: version.MustParse("1.34"), Default: false, PreRelease: featuregate.Alpha},
 	},
 
 	EventedPLEG: {

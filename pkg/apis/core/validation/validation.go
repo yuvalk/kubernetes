@@ -505,6 +505,36 @@ func devicePathAlreadyExists(devicePath string, mounts map[string]string) bool {
 	return false
 }
 
+// validateEmptyDirMountOptions validates the mount options for emptyDir volumes.
+func validateEmptyDirMountOptions(mountOptions []string, fldPath *field.Path) field.ErrorList {
+	allErrs := field.ErrorList{}
+
+	// Feature gate check
+	if !utilfeature.DefaultFeatureGate.Enabled(features.EmptyDirMountOptions) {
+		if len(mountOptions) > 0 {
+			allErrs = append(allErrs, field.Forbidden(fldPath,
+				"mount options for emptyDir requires EmptyDirMountOptions feature gate"))
+		}
+		return allErrs
+	}
+
+	// Allowlist: only "noexec" for MVP
+	allowedOptions := sets.New("noexec")
+
+	for i, opt := range mountOptions {
+		optPath := fldPath.Index(i)
+		if len(opt) == 0 {
+			allErrs = append(allErrs, field.Invalid(optPath, opt, "must not be empty"))
+			continue
+		}
+		if !allowedOptions.Has(opt) {
+			allErrs = append(allErrs, field.NotSupported(optPath, opt, sets.List(allowedOptions)))
+		}
+	}
+
+	return allErrs
+}
+
 func validateVolumeSource(source *core.VolumeSource, fldPath *field.Path, volName string, podMeta *metav1.ObjectMeta, opts PodValidationOptions) field.ErrorList {
 	numVolumes := 0
 	allErrs := field.ErrorList{}
@@ -513,6 +543,10 @@ func validateVolumeSource(source *core.VolumeSource, fldPath *field.Path, volNam
 		if source.EmptyDir.SizeLimit != nil && source.EmptyDir.SizeLimit.Cmp(resource.Quantity{}) < 0 {
 			allErrs = append(allErrs, field.Forbidden(fldPath.Child("emptyDir").Child("sizeLimit"), "SizeLimit field must be a valid resource quantity"))
 		}
+		// Validate mount options
+		allErrs = append(allErrs, validateEmptyDirMountOptions(
+			source.EmptyDir.MountOptions,
+			fldPath.Child("emptyDir").Child("mountOptions"))...)
 	}
 	if source.HostPath != nil {
 		if numVolumes > 0 {

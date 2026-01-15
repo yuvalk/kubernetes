@@ -27335,3 +27335,97 @@ func TestValidateStopSignal(t *testing.T) {
 		})
 	}
 }
+func TestValidateEmptyDirMountOptions(t *testing.T) {
+	fldPath := field.NewPath("volumes").Index(0).Child("emptyDir").Child("mountOptions")
+
+	testCases := []struct {
+		name          string
+		mountOptions  []string
+		featureGate   bool
+		expectErr     bool
+		expectErrType field.ErrorType
+		expectErrMsg  string
+	}{
+		{
+			name:          "feature gate disabled with no options",
+			mountOptions:  []string{},
+			featureGate:   false,
+			expectErr:     false,
+		},
+		{
+			name:          "feature gate disabled with options",
+			mountOptions:  []string{"noexec"},
+			featureGate:   false,
+			expectErr:     true,
+			expectErrType: field.ErrorTypeForbidden,
+			expectErrMsg:  "mount options for emptyDir requires EmptyDirMountOptions feature gate",
+		},
+		{
+			name:          "feature gate enabled with no options",
+			mountOptions:  []string{},
+			featureGate:   true,
+			expectErr:     false,
+		},
+		{
+			name:          "feature gate enabled with valid noexec option",
+			mountOptions:  []string{"noexec"},
+			featureGate:   true,
+			expectErr:     false,
+		},
+		{
+			name:          "feature gate enabled with invalid option",
+			mountOptions:  []string{"invalid"},
+			featureGate:   true,
+			expectErr:     true,
+			expectErrType: field.ErrorTypeNotSupported,
+			expectErrMsg:  "Unsupported value",
+		},
+		{
+			name:          "feature gate enabled with empty option",
+			mountOptions:  []string{""},
+			featureGate:   true,
+			expectErr:     true,
+			expectErrType: field.ErrorTypeInvalid,
+			expectErrMsg:  "must not be empty",
+		},
+		{
+			name:          "feature gate enabled with mixed valid and invalid options",
+			mountOptions:  []string{"noexec", "invalid"},
+			featureGate:   true,
+			expectErr:     true,
+			expectErrType: field.ErrorTypeNotSupported,
+			expectErrMsg:  "Unsupported value",
+		},
+		{
+			name:          "feature gate enabled with nosuid (not in MVP allowlist)",
+			mountOptions:  []string{"nosuid"},
+			featureGate:   true,
+			expectErr:     true,
+			expectErrType: field.ErrorTypeNotSupported,
+			expectErrMsg:  "Unsupported value",
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, features.EmptyDirMountOptions, tc.featureGate)
+
+			errs := validateEmptyDirMountOptions(tc.mountOptions, fldPath)
+
+			if tc.expectErr && len(errs) == 0 {
+				t.Errorf("Expected error but got none")
+			}
+			if !tc.expectErr && len(errs) > 0 {
+				t.Errorf("Unexpected error(s): %v", errs)
+			}
+			if tc.expectErr && len(errs) > 0 {
+				if errs[0].Type != tc.expectErrType {
+					t.Errorf("Expected error type %v, got %v", tc.expectErrType, errs[0].Type)
+				}
+				if !strings.Contains(errs[0].Error(), tc.expectErrMsg) {
+					t.Errorf("Expected error message to contain %q, got %q", tc.expectErrMsg, errs[0].Error())
+				}
+			}
+		})
+	}
+}

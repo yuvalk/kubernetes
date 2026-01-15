@@ -889,6 +889,10 @@ type EmptyDirVolumeSource struct {
 	// More info: https://kubernetes.io/docs/concepts/storage/volumes#emptydir
 	// +optional
 	SizeLimit *resource.Quantity
+	// List of mount options to be used when mounting this emptyDir volume.
+	// Currently only "noexec" is supported.
+	// +optional
+	MountOptions []string
 }
 
 // StorageMedium defines ways that storage can be allocated to a volume.
